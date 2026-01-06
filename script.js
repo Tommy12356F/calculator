@@ -4,16 +4,12 @@ let shouldResetDisplay = false;
 
 
 const operatorButtons = document.querySelectorAll(".operator");
+let display = document.getElementById("display")
+const numberButtons = document.querySelectorAll(".number");
+const equalsButton = document.getElementById("equals");
 
-operatorButtons.forEach(button => {
-  button.addEventListener("click", () => {
 
-    firstNumber = display.textContent;
-    operator = button.textContent;
-    shouldResetDisplay = true;
 
-  });
-});
 
 
 function add (a,b){
@@ -51,21 +47,42 @@ function operate(o,x,y){
     }
 }
 
-let display = document.getElementById("display")
-const numberButtons = document.querySelectorAll(".number");
+
 
 
 
 operatorButtons.forEach(button => {
   button.addEventListener("click", () => {
 
-    firstNumber = display.textContent;
-    operator = button.textContent;
-    shouldResetDisplay = true;
+    // Case 1: chaining
+    if (
+      firstNumber !== null &&
+      operator !== null &&
+      !isNaN(display.textContent)
+    ) {
+      const result = operate(
+        operator,
+        Number(firstNumber),
+        Number(display.textContent)
+      );
 
-    console.log(firstNumber, operator);
+      firstNumber = result;
+      display.textContent = result; // show result FIRST
+    } 
+    // Case 2: first operator press
+    else if (!isNaN(display.textContent)) {
+      firstNumber = display.textContent;
+    }
+
+    // Now safely set operator
+    operator = button.textContent;
+    display.textContent = operator;
+
+    shouldResetDisplay = true;
   });
 });
+
+
 
 numberButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -79,6 +96,35 @@ numberButtons.forEach(button => {
 
   });
 });
+
+
+equalsButton.addEventListener("click", () => {
+
+  // Guard clauses: invalid states
+  if (firstNumber === null || operator === null) return;
+  if (isNaN(display.textContent)) return;
+
+  const secondNumber = display.textContent;
+
+  const result = operate(operator, Number(firstNumber), Number(secondNumber));
+
+  display.textContent = result;
+
+  // Prepare for next input
+  firstNumber = result;
+  operator = null;
+  shouldResetDisplay = true;
+});
+
+const clearButton = document.querySelector(".clear");
+
+clearButton.addEventListener("click", () => {
+  display.textContent = "0";
+  firstNumber = null;
+  operator = null;
+  shouldResetDisplay = false;
+});
+
 
 
 
